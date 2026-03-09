@@ -13,7 +13,9 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $due_date = !empty($_POST['due_date']) ? "'" . mysqli_real_escape_string($conn, $_POST['due_date']) . "'" : "NULL";
     $final_priority = mysqli_real_escape_string($conn, $_POST['priority']);
     
-    // We start assuming the human picked the priority (0)
+    // NEW: Capture the category
+    $category = mysqli_real_escape_string($conn, $_POST['category']);
+    
     $is_ai = 0; 
 
     // --- AI MACHINE LEARNING LOGIC ---
@@ -35,12 +37,12 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $result = json_decode($response, true);
         if (isset($result['predicted_priority'])) {
             $final_priority = mysqli_real_escape_string($conn, $result['predicted_priority']);
-            $is_ai = 1; // The AI made the decision!
+            $is_ai = 1; 
         }
     }
 
-    // Save to database (Now includes the $is_ai flag)
-    $query = "INSERT INTO tasks (user_id, task_text, priority, due_date, is_ai) VALUES ('$user_id', '$task_text', '$final_priority', $due_date, $is_ai)";
+    // Save to database (Now includes the category!)
+    $query = "INSERT INTO tasks (user_id, task_text, priority, due_date, is_ai, category) VALUES ('$user_id', '$task_text', '$final_priority', $due_date, $is_ai, '$category')";
     
     if (mysqli_query($conn, $query)) {
         header("Location: index.php");

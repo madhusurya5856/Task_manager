@@ -70,12 +70,17 @@ $total_tasks = mysqli_num_rows($result);
                 </div>
                 
                 <div class="extra-options">
-                    <select name="priority" id="priorityInput">
+                    <select name="category" id="categoryInput" style="width: 32%;">
+                        <option value="College">🎓 College</option>
+                        <option value="Freelance">💻 Freelance</option>
+                        <option value="Personal" selected>🏠 Personal</option>
+                    </select>
+                    <select name="priority" id="priorityInput" style="width: 32%;">
                         <option value="low">Low Priority</option>
                         <option value="medium" selected>Medium Priority</option>
                         <option value="high">High Priority</option>
                     </select>
-                    <input type="date" name="due_date" id="dateInput">
+                    <input type="date" name="due_date" id="dateInput" style="width: 32%;">
                 </div>
             </form>
         </section>
@@ -87,7 +92,15 @@ $total_tasks = mysqli_num_rows($result);
                     <span id="filter-pending" class="filter-item" onclick="filterTasks('pending')">Pending</span>
                     <span id="filter-completed" class="filter-item" onclick="filterTasks('completed')">Completed</span>
                 </div>
-                <div class="sort-section">
+                
+                <div class="sort-section" style="display: flex; gap: 15px;">
+                    <select id="categoryFilter" onchange="updateCategoryFilter()">
+                        <option value="all">All Categories</option>
+                        <option value="college">College</option>
+                        <option value="freelance">Freelance</option>
+                        <option value="personal">Personal</option>
+                    </select>
+                    
                     <select id="sortTasks" onchange="sortTasks()">
                         <option value="newest">Newest</option>
                         <option value="priority">Priority</option>
@@ -110,10 +123,14 @@ $total_tasks = mysqli_num_rows($result);
                                 </label>
                                 <div>
                                     <span class="task-text"><?php echo htmlspecialchars($row['task_text']); ?></span>
-                                    <div style="margin-top: 4px;">
+                                    <div class="task-meta">
                                         <small style="color:#94a3b8; font-size: 0.8rem;">
-                                            <?php echo $row['due_date'] ? date("M d, Y", strtotime($row['due_date'])) : 'No Deadline'; ?>
+                                            <i class="far fa-calendar-alt"></i> <?php echo $row['due_date'] ? date("M d, Y", strtotime($row['due_date'])) : 'No Deadline'; ?>
                                         </small>
+                                        
+                                        <span class="category-tag category-<?php echo strtolower($row['category'] ?? 'personal'); ?>">
+                                            <?php echo htmlspecialchars($row['category'] ?? 'Personal'); ?>
+                                        </span>
                                         
                                         <span class="priority-tag priority-<?php echo $row['priority']; ?>">
                                             <?php echo strtoupper($row['priority']); ?>

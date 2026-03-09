@@ -35,13 +35,12 @@ body {
     padding-top: 50px;
     margin: 0;
     min-height: 100vh;
-    position: relative; /* Needed for the background layer */
-    background-color: var(--bg); /* Fallback color */
+    position: relative; 
+    background-color: var(--bg); 
     transition: color 0.3s;
-    overflow-x: hidden; /* Prevents side scrolling */
+    overflow-x: hidden; 
 }
 
-/* BACKGROUND IMAGE LAYER */
 body::before {
     content: "";
     position: fixed;
@@ -49,40 +48,32 @@ body::before {
     left: 0;
     width: 100%;
     height: 100%;
-    z-index: -1; /* Puts image behind the app */
-    
-    /* Image URL - You can replace this link with any image you want */
+    z-index: -1; 
     background-image: url(images/ChatGPT\ Image\ Feb\ 4\,\ 2026\,\ 11_17_45\ PM.png);
-    
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
-    
-    /* OPACITY: 0.15 is 15%. Increase to 0.3 or 0.5 if you want it darker */
     opacity: 0.15; 
-    
-    /* Optional: Adds a slight blur for better text readability */
     filter: grayscale(100%); 
     transition: opacity 0.3s ease;
 }
 
-/* Dark Mode Adjustment for Background */
 [data-theme="dark"] body::before {
-    opacity: 0.08; /* Even lower opacity in dark mode to avoid glare */
+    opacity: 0.08; 
     filter: grayscale(100%) brightness(0.6);
 }
 
 .app-container {
     width: 90%;
     max-width: 420px;
-    background: var(--card); /* Keeps the container solid */
+    background: var(--card); 
     padding: 30px;
     border-radius: 24px;
     box-shadow: 0 10px 25px rgba(0,0,0,0.1);
     border: 1px solid var(--border);
     transition: all 0.3s ease;
     position: relative;
-    z-index: 1; /* Ensures app sits ON TOP of the background */
+    z-index: 1; 
 }
 
 /* =========================================
@@ -127,7 +118,7 @@ header p { color: var(--text-muted); margin: 5px 0 25px 0; font-size: 0.9rem; }
     color: var(--text-muted);
 }
 
-#searchInput, #taskInput, #priorityInput, #dateInput {
+#searchInput, #taskInput, #categoryInput, #priorityInput, #dateInput {
     width: 100%;
     padding: 12px;
     border: 1px solid var(--border);
@@ -140,7 +131,8 @@ header p { color: var(--text-muted); margin: 5px 0 25px 0; font-size: 0.9rem; }
 }
 
 #searchInput { padding-left: 40px; }
-#searchInput:focus, #taskInput:focus {
+
+#searchInput:focus, #taskInput:focus, #categoryInput:focus, #priorityInput:focus, #dateInput:focus {
     border-color: var(--primary);
     box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
 }
@@ -182,13 +174,41 @@ header p { color: var(--text-muted); margin: 5px 0 25px 0; font-size: 0.9rem; }
 }
 .filter-item.active { color: var(--primary); font-weight: 600; }
 
-.sort-section { font-size: 0.8rem; color: var(--text-muted); display: flex; align-items: center; gap: 5px; }
+.sort-section { font-size: 0.8rem; color: var(--text-muted); display: flex; align-items: center; gap: 10px; }
+
+/* FIX: Ensure dropdown options have dark backgrounds */
+#sortTasks option, #categoryFilter option {
+    background: var(--card);
+    color: var(--text-main);
+}
+
 #sortTasks {
     border: none;
     background: transparent;
     color: var(--primary);
     font-weight: 600;
     cursor: pointer;
+    outline: none;
+}
+
+/* NEW: Eye-Catching Category Filter Pill */
+#categoryFilter {
+    background: rgba(99, 102, 241, 0.15);
+    color: var(--primary);
+    border: 1px solid rgba(99, 102, 241, 0.3);
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-weight: 600;
+    font-size: 0.8rem;
+    cursor: pointer;
+    outline: none;
+    transition: all 0.2s ease;
+}
+
+#categoryFilter:hover {
+    background: rgba(99, 102, 241, 0.25);
+    border-color: var(--primary);
+    box-shadow: 0 0 10px rgba(99, 102, 241, 0.2);
 }
 
 /* =========================================
@@ -223,7 +243,7 @@ header p { color: var(--text-muted); margin: 5px 0 25px 0; font-size: 0.9rem; }
     border-radius: 16px;
     margin-bottom: 12px;
     transition: all 0.3s ease;
-    background: var(--card); /* Ensure task items have background */
+    background: var(--card); 
 }
 .task-item.done { opacity: 0.5; }
 .task-item.done .task-text { text-decoration: line-through; }
@@ -247,7 +267,6 @@ header p { color: var(--text-muted); margin: 5px 0 25px 0; font-size: 0.9rem; }
 }
 .primary-btn:hover { background: var(--primary-hover); transform: translateY(-2px); }
 
-/* Secondary Button (Clear Completed) */
 .secondary-btn {
     width: 100%;
     background: transparent;
@@ -262,7 +281,6 @@ header p { color: var(--text-muted); margin: 5px 0 25px 0; font-size: 0.9rem; }
     font-size: 0.85rem;
 }
 
-/* Active state for Clear Button */
 .secondary-btn.btn-active:hover {
     background: #fff1f1;
     color: var(--danger);
@@ -278,18 +296,15 @@ footer { margin-top: 20px; border-top: 1px solid var(--border); padding-top: 15p
 /* =========================================
    8. LOGIN & SIGNUP DARK MODE SUPPORT
    ========================================= */
-/* Dark Mode Container Styles */
 [data-theme="dark"] .login-container {
     background-color: #1e293b;
     color: #f1f5f9;
     box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.5);
     border: 1px solid #334155;
-    /* Ensure the login box sits on top of the background */
     position: relative;
     z-index: 1;
 }
 
-/* Force dark background on login/signup pages specifically */
 [data-theme="dark"] body {
     background-color: #0f172a; 
 }
@@ -305,3 +320,51 @@ footer { margin-top: 20px; border-top: 1px solid var(--border); padding-top: 15p
 [data-theme="dark"] .switch-link, 
 [data-theme="dark"] .switch-link a { color: #cbd5e1; }
 [data-theme="dark"] .switch-link a:hover { color: #818cf8; }
+
+/* =========================================
+   NEW: CATEGORY TAGS (Beautiful UI)
+   ========================================= */
+.category-tag {
+    font-size: 0.65rem;
+    padding: 3px 10px;
+    border-radius: 8px;
+    margin-right: 8px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    display: inline-block;
+}
+
+.category-college {
+    background: rgba(59, 130, 246, 0.15);
+    color: #60a5fa;
+    border: 1px solid rgba(59, 130, 246, 0.3);
+}
+
+.category-freelance {
+    background: rgba(168, 85, 247, 0.15);
+    color: #c084fc;
+    border: 1px solid rgba(168, 85, 247, 0.3);
+}
+
+.category-personal {
+    background: rgba(236, 72, 153, 0.15);
+    color: #f472b6;
+    border: 1px solid rgba(236, 72, 153, 0.3);
+}
+
+/* =========================================
+   TASK METADATA & TAG SPACING
+   ========================================= */
+.task-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px; 
+    margin-top: 8px;
+}
+
+.category-tag, .priority-tag, .ai-badge {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+}

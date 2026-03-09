@@ -1,53 +1,101 @@
+// Store the original 'Newest' (Database) order here
+let initialTaskOrder = [];
+
 // ==========================================
 // 1. RUN ON PAGE LOAD
 // ==========================================
 document.addEventListener('DOMContentLoaded', () => {
-    // Set the Current Date in the header
     const dateElement = document.getElementById('currentDate');
     if (dateElement) {
         const options = { weekday: 'short', month: 'short', day: 'numeric' };
         dateElement.textContent = new Date().toLocaleDateString('en-US', options);
     }
 
-    // 🧠 THE FIX: Check memory for the last active tab!
-    const savedFilter = localStorage.getItem('activeTab') || 'all';
-    filterTasks(savedFilter);
+    const taskList = document.getElementById('taskList');
+    if (taskList) {
+        initialTaskOrder = Array.from(taskList.getElementsByClassName('task-item'));
+    }
 
-    // Update Progress Bar
+    // Restore Sort state
+    const savedSort = localStorage.getItem('activeSort') || 'newest';
+    const sortDropdown = document.getElementById('sortTasks');
+    if (sortDropdown) sortDropdown.value = savedSort;
+
+    // Restore Category Filter state
+    const savedCatFilter = localStorage.getItem('activeCategory') || 'all';
+    const catFilterDropdown = document.getElementById('categoryFilter');
+    if (catFilterDropdown) catFilterDropdown.value = savedCatFilter;
+
+    // Restore Tab state
+    const savedFilter = localStorage.getItem('activeTab') || 'all';
+    
+    // Setup tabs and run all filters
+    sortTasks();
+    filterTasks(savedFilter); 
+    
     updateProgress();
 });
 
 // ==========================================
-// 2. FILTER TABS (With Memory)
+// 2. UNIFIED FILTERING SYSTEM
 // ==========================================
 function filterTasks(filterType) {
-    // 🧠 THE FIX: Save the clicked tab to memory!
     localStorage.setItem('activeTab', filterType);
 
-    // Update Tab Colors
-    document.querySelectorAll('.filter-item').forEach(tab => {
-        tab.classList.remove('active');
-    });
+    document.querySelectorAll('.filter-item').forEach(tab => tab.classList.remove('active'));
     const activeTab = document.getElementById('filter-' + filterType);
     if (activeTab) activeTab.classList.add('active');
 
-    // Hide/Show Tasks Based on Tab
+    applyAllFilters();
+}
+
+function updateCategoryFilter() {
+    const cat = document.getElementById('categoryFilter').value;
+    localStorage.setItem('activeCategory', cat);
+    applyAllFilters();
+}
+
+function searchTasks() {
+    applyAllFilters();
+}
+
+function applyAllFilters() {
+    const filterTab = localStorage.getItem('activeTab') || 'all';
+    const filterCat = localStorage.getItem('activeCategory') || 'all';
+    const searchInput = document.getElementById('searchInput') ? document.getElementById('searchInput').value.toLowerCase() : '';
+    
     const tasks = document.querySelectorAll('.task-item');
     let visibleCount = 0;
 
     tasks.forEach(task => {
         const isDone = task.classList.contains('done');
-        let show = false;
+        
+        // 1. Check Tab
+        let showTab = false;
+        if (filterTab === 'all') showTab = true;
+        if (filterTab === 'pending' && !isDone) showTab = true;
+        if (filterTab === 'completed' && isDone) showTab = true;
 
-        if (filterType === 'all') show = true;
-        if (filterType === 'pending' && !isDone) show = true;
-        if (filterType === 'completed' && isDone) show = true;
+        // 2. Check Category
+        let showCat = false;
+        const catTag = task.querySelector('.category-tag');
+        const taskCat = catTag ? catTag.innerText.trim().toLowerCase() : 'personal';
+        if (filterCat === 'all' || taskCat === filterCat) showCat = true;
 
-        task.style.display = show ? 'flex' : 'none';
-        if (show) visibleCount++;
+        // 3. Check Search
+        let showSearch = true;
+        if (searchInput !== '') {
+            const textTag = task.querySelector('.task-text');
+            const taskText = textTag ? textTag.innerText.toLowerCase() : '';
+            showSearch = taskText.includes(searchInput);
+        }
+
+        // Final Decision (Must pass all 3 tests to be shown)
+        const finalShow = showTab && showCat && showSearch;
+        task.style.display = finalShow ? 'flex' : 'none';
+        if (finalShow) visibleCount++;
     });
 
-    // Show "Empty State" if no tasks match the filter
     const emptyState = document.getElementById('emptyState');
     if (emptyState) {
         emptyState.style.display = (visibleCount === 0) ? 'block' : 'none';
@@ -55,40 +103,52 @@ function filterTasks(filterType) {
 }
 
 // ==========================================
-// 3. SEARCH & SORT
+// 3. SORTING
 // ==========================================
-function searchTasks() {
-    const input = document.getElementById('searchInput').value.toLowerCase();
-    const tasks = document.querySelectorAll('.task-item');
-    
-    tasks.forEach(task => {
-        const text = task.querySelector('.task-text').innerText.toLowerCase();
-        task.style.display = text.includes(input) ? 'flex' : 'none';
-    });
-}
-
 function sortTasks() {
-    const sortType = document.getElementById('sortTasks').value;
+    const sortDropdown = document.getElementById('sortTasks');
+    if (!sortDropdown) return;
+    
+    const sortType = sortDropdown.value;
     const taskList = document.getElementById('taskList');
+    
+    localStorage.setItem('activeSort', sortType);
+
+    if (sortType === 'newest') {
+        taskList.innerHTML = '';
+        initialTaskOrder.forEach(task => taskList.appendChild(task));
+        applyAllFilters(); 
+        return; 
+    }
+
     const tasks = Array.from(taskList.getElementsByClassName('task-item'));
 
     tasks.sort((a, b) => {
         if (sortType === 'alphabetical') {
-            const textA = a.querySelector('.task-text').innerText.toLowerCase();
-            const textB = b.querySelector('.task-text').innerText.toLowerCase();
+            const tagA = a.querySelector('.task-text');
+            const tagB = b.querySelector('.task-text');
+            const textA = tagA ? tagA.innerText.toLowerCase() : '';
+            const textB = tagB ? tagB.innerText.toLowerCase() : '';
             return textA.localeCompare(textB);
         }
+        
         if (sortType === 'priority') {
-            const pA = a.querySelector('.priority-tag').innerText.trim().toLowerCase();
-            const pB = b.querySelector('.priority-tag').innerText.trim().toLowerCase();
+            const tagA = a.querySelector('.priority-tag');
+            const tagB = b.querySelector('.priority-tag');
+            const pA = tagA ? tagA.innerText.trim().toLowerCase() : '';
+            const pB = tagB ? tagB.innerText.trim().toLowerCase() : '';
             const weights = { 'high': 3, 'medium': 2, 'low': 1 };
             return (weights[pB] || 0) - (weights[pA] || 0);
         }
-        return 0; // Default (Newest) relies on the original database order
+        
+        return 0; 
     });
 
     taskList.innerHTML = '';
     tasks.forEach(task => taskList.appendChild(task));
+    
+    // Re-apply filters after sorting so hidden tasks don't reappear!
+    applyAllFilters();
 }
 
 // ==========================================
