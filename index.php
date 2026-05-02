@@ -144,9 +144,14 @@ $total_tasks = mysqli_num_rows($result);
                                     </div>
                                 </div>
                             </div>
-                            <button class="delete-icon" onclick="deleteTask(<?php echo $row['id']; ?>)">
-                                <i class="far fa-trash-alt"></i>
-                            </button>
+                            <div class="task-actions" style="display: flex; gap: 8px;">
+                                <button class="edit-icon" onclick="editTask(<?php echo $row['id']; ?>, '<?php echo addslashes(htmlspecialchars($row['task_text'])); ?>')" title="Edit Task">
+                                    <i class="far fa-edit"></i>
+                                </button>
+                                <button class="delete-icon" onclick="deleteTask(<?php echo $row['id']; ?>)" title="Delete Task">
+                                    <i class="far fa-trash-alt"></i>
+                                </button>
+                            </div>
                         </li>
                     <?php endwhile; ?>
                 <?php else: ?>

@@ -10,7 +10,7 @@ $query = "
     SELECT u.id, u.username, u.email, t.task_text, t.category, t.due_date, t.priority
     FROM users u
     JOIN tasks t ON u.id = t.user_id
-    WHERE t.completed = 0 AND t.due_date IS NOT NULL AND t.due_date <= CURDATE()
+    WHERE t.completed = 0 AND t.due_date IS NOT NULL AND t.due_date <= CURDATE() AND t.priority = 'high'
     ORDER BY u.id
 ";
 $result = mysqli_query($conn, $query);

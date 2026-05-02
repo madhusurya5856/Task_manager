@@ -427,7 +427,7 @@ option {
 .priority-medium { background: rgba(234, 179, 8, 0.15); color: #facc15; border: 1px solid rgba(234, 179, 8, 0.3); }
 .priority-high { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); box-shadow: 0 0 10px rgba(239, 68, 68, 0.2); }
 
-.delete-icon { 
+.edit-icon, .delete-icon { 
     background: rgba(239, 68, 68, 0.1); 
     border: none; 
     color: #f87171; 
@@ -442,9 +442,23 @@ option {
     opacity: 0;
     transform: scale(0.8);
 }
+
+.edit-icon {
+    background: rgba(139, 92, 246, 0.1);
+    color: #8b5cf6;
+}
+
+.task-item:hover .edit-icon,
 .task-item:hover .delete-icon {
     opacity: 1;
     transform: scale(1);
+}
+
+.edit-icon:hover {
+    background: #8b5cf6;
+    color: white;
+    box-shadow: 0 4px 12px rgba(139, 92, 246, 0.4);
+    transform: scale(1.1) rotate(-5deg) !important;
 }
 .delete-icon:hover { 
     background: #ef4444;

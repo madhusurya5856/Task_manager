@@ -158,6 +158,30 @@ function toggleTask(id) {
     window.location.href = 'toggle_task.php?id=' + id;
 }
 
+function editTask(id, currentText) {
+    const newText = prompt('Edit your task:', currentText);
+    if (newText !== null && newText.trim() !== '') {
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = 'edit_task.php';
+        
+        const idInput = document.createElement('input');
+        idInput.type = 'hidden';
+        idInput.name = 'id';
+        idInput.value = id;
+        form.appendChild(idInput);
+        
+        const textInput = document.createElement('input');
+        textInput.type = 'hidden';
+        textInput.name = 'task_text';
+        textInput.value = newText;
+        form.appendChild(textInput);
+        
+        document.body.appendChild(form);
+        form.submit();
+    }
+}
+
 function deleteTask(id) {
     if (confirm('Are you sure you want to delete this task?')) {
         window.location.href = 'delete_task.php?id=' + id;
