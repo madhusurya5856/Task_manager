@@ -1,48 +1,52 @@
 from flask import Flask, request, jsonify
-from flask_cors import CORS
 import pandas as pd
-from sklearn.feature_extraction.text import CountVectorizer
+from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.naive_bayes import MultinomialNB
+from sklearn.pipeline import make_pipeline
 
 app = Flask(__name__)
-CORS(app) # Allows your PHP server to communicate with this Python server
 
-# 1. Load the Dataset
-print("Loading dataset and training the AI model...")
+# ==========================================
+# 1. TRAIN THE SMARTER AI ON STARTUP
+# ==========================================
 try:
+    # Load the new dataset
     df = pd.read_csv('tasks_dataset.csv')
-except FileNotFoundError:
-    print("ERROR: Could not find 'tasks_dataset.csv'. Make sure it is in the same folder.")
-    exit()
+    
+    # THE UPGRADE: Combine Category + Task Text for maximum context
+    df['combined_features'] = df['category'] + " " + df['task_text']
+    
+    # Create and train the model
+    model = make_pipeline(TfidfVectorizer(), MultinomialNB())
+    model.fit(df['combined_features'], df['priority'])
+    
+    print("✅ Smarter AI Model trained successfully with Categories!")
+except Exception as e:
+    print(f"❌ Error loading dataset: {e}")
+    model = None
 
-# 2. Train the Machine Learning Model (Naive Bayes)
-# CountVectorizer turns the text words into numbers the math algorithm can understand
-vectorizer = CountVectorizer()
-X = vectorizer.fit_transform(df['task_text'])
-y = df['priority']
-
-model = MultinomialNB()
-model.fit(X, y)
-print("Model trained successfully!")
-
-# 3. Create the Web API Bridge
+# ==========================================
+# 2. HANDLE PREDICTION REQUESTS FROM PHP
+# ==========================================
 @app.route('/predict', methods=['POST'])
 def predict():
-    data = request.json
-    task_text = data.get('task_text', '')
-    
-    if not task_text:
-        return jsonify({'error': 'No task text provided'}), 400
+    if not model:
+        return jsonify({'error': 'Model not trained'}), 500
         
-    # The AI makes a guess based on what it learned
-    text_vectorized = vectorizer.transform([task_text])
-    prediction = model.predict(text_vectorized)[0]
+    data = request.get_json()
+    task_text = data.get('task_text', '')
+    category = data.get('category', 'Personal') # Defaults to Personal if missing
+    
+    # Combine the incoming data the exact same way we trained it
+    combined_input = f"{category} {task_text}"
+    
+    # Predict the priority
+    predicted_priority = model.predict([combined_input])[0]
     
     return jsonify({
-        'task': task_text,
-        'predicted_priority': prediction
+        'predicted_priority': predicted_priority
     })
 
 if __name__ == '__main__':
-    print("Starting TaskFlow ML API on http://localhost:5000")
-    app.run(port=5000)
+    # Run the Flask server
+    app.run(debug=True, port=5000)

@@ -1,0 +1,7 @@
+{
+  "name": "Task Manager",
+  "short_name": "Tasks",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#3366cc"
+}

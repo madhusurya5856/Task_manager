@@ -1,22 +1,26 @@
 <?php
 include 'db.php';
 $message = "";
-$token = isset($_GET['token']) ? $_GET['token'] : "";
 
-if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $token = $_POST['token'];
+// Get token from URL or from the submitted form
+$token = isset($_GET['token']) ? $_GET['token'] : (isset($_POST['token']) ? $_POST['token'] : "");
+
+if ($_SERVER["REQUEST_METHOD"] == "POST" && !empty($token)) {
     $new_pass = $_POST['password'];
 
-    // 1. Verify Token
-    $check = "SELECT * FROM users WHERE reset_token='$token'";
-    $result = mysqli_query($conn, $check);
+    // 1. Verify Token using Prepared Statements (Safer for Live Servers)
+    $stmt = $conn->prepare("SELECT * FROM users WHERE reset_token = ?");
+    $stmt->bind_param("s", $token);
+    $stmt->execute();
+    $result = $stmt->get_result();
 
-    if (mysqli_num_rows($result) > 0) {
+    if ($result->num_rows > 0) {
         // 2. Update Password & Clear Token
         $hashed_pass = password_hash($new_pass, PASSWORD_BCRYPT);
-        $sql = "UPDATE users SET password='$hashed_pass', reset_token=NULL WHERE reset_token='$token'";
+        $update_stmt = $conn->prepare("UPDATE users SET password = ?, reset_token = NULL WHERE reset_token = ?");
+        $update_stmt->bind_param("ss", $hashed_pass, $token);
         
-        if (mysqli_query($conn, $sql)) {
+        if ($update_stmt->execute()) {
             echo "<script>alert('Password updated! Please login.'); window.location.href='login.php';</script>";
         } else {
             $message = "<div style='color: #ef4444; background: #fee2e2; padding: 10px; border-radius: 8px; margin-bottom: 15px; text-align: center;'>Database error.</div>";
@@ -28,168 +32,37 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 ?>
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Set New Password | TaskFlow</title>
+    <title>TaskFlow Pro | Set New Password</title>
     
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📝</text></svg>">
-
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css?v=<?php echo time(); ?>">
     
     <script>
-        const savedTheme = localStorage.getItem('theme') || 'light';
+        const savedTheme = localStorage.getItem('theme') || 'dark';
         document.documentElement.setAttribute('data-theme', savedTheme);
     </script>
-    
-    <style>
-        /* --- 1. RESET & LAYOUT --- */
-        * { box-sizing: border-box; }
-        body { 
-            font-family: 'Inter', sans-serif; 
-            margin: 0; 
-            padding: 0; 
-            height: 100vh; 
-            display: flex; 
-            overflow: hidden; 
-        }
-
-        /* --- 2. LEFT SIDE (BRANDING) --- */
-        .split-left {
-            width: 50%;
-            background: linear-gradient(135deg, #4f46e5 0%, #2563eb 100%);
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            color: white;
-            text-align: center;
-            padding: 40px;
-        }
-
-        .brand-icon-large svg {
-            width: 120px;
-            height: 120px;
-            fill: white;
-            margin-bottom: 20px;
-            filter: drop-shadow(0 10px 15px rgba(0,0,0,0.2));
-        }
-
-        .split-left h1 { font-size: 3rem; margin: 0; font-weight: 800; letter-spacing: -1px; }
-        .split-left p { font-size: 1.2rem; opacity: 0.9; margin-top: 10px; font-weight: 300; }
-
-        /* --- 3. RIGHT SIDE (FORM) --- */
-        .split-right {
-            width: 50%;
-            background: #ffffff;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 40px;
-            transition: background 0.3s;
-        }
-
-        .login-wrapper {
-            width: 100%;
-            max-width: 400px;
-        }
-
-        .login-header { margin-bottom: 30px; text-align: left; }
-        .login-header h2 { font-size: 2rem; margin: 0; color: #1e293b; font-weight: 700; }
-        .login-header p { color: #64748b; margin-top: 5px; }
-
-        /* --- 4. FORM ELEMENTS --- */
-        .input-group { margin-bottom: 20px; }
-        .input-group label { display: block; margin-bottom: 8px; color: #475569; font-weight: 500; font-size: 0.9rem; }
-        
-        .input-group input { 
-            width: 100%; 
-            padding: 14px; 
-            border: 1px solid #e2e8f0; 
-            border-radius: 10px; 
-            font-size: 1rem; 
-            transition: 0.2s; 
-            background: #f8fafc;
-        }
-        
-        .input-group input:focus { 
-            border-color: #4f46e5; 
-            outline: none; 
-            background: #fff; 
-            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1); 
-        }
-
-        .primary-btn { 
-            width: 100%; 
-            padding: 14px; 
-            background: #2563eb; 
-            color: white; 
-            border: none; 
-            border-radius: 10px; 
-            font-weight: 600; 
-            font-size: 1rem; 
-            cursor: pointer; 
-            transition: 0.2s; 
-            margin-top: 10px;
-        }
-        .primary-btn:hover { background: #1d4ed8; transform: translateY(-1px); }
-
-        .links { 
-            display: flex; 
-            justify-content: center; 
-            margin-top: 20px; 
-            font-size: 0.9rem; 
-        }
-        .links a { color: #2563eb; text-decoration: none; font-weight: 500; }
-        .links a:hover { text-decoration: underline; }
-
-        /* --- 5. DARK MODE --- */
-        [data-theme="dark"] .split-right { background: #0f172a; }
-        [data-theme="dark"] .login-header h2 { color: #fff; }
-        [data-theme="dark"] .input-group label { color: #cbd5e1; }
-        [data-theme="dark"] .input-group input { background: #1e293b; border-color: #334155; color: white; }
-        [data-theme="dark"] .input-group input:focus { border-color: #6366f1; }
-
-        /* --- 6. MOBILE --- */
-        @media (max-width: 768px) {
-            .split-left { display: none; }
-            .split-right { width: 100%; }
-        }
-    </style>
 </head>
 <body>
 
-    <div class="split-left">
-        <div class="brand-icon-large">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-                <path d="M19 3h-4.18C14.4 1.84 13.3 1 12 1c-1.3 0-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm2 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/>
-            </svg>
-        </div>
-        <h1>TaskFlow Pro</h1>
-        <p>Secure your account.</p>
-    </div>
-
-    <div class="split-right">
-        <div class="login-wrapper">
-            <div class="login-header">
-                <h2>Set New Password</h2>
-                <p>Please create a strong, secure password.</p>
+    <div class="forgot-container auth-container">
+        <h2>Set New Password</h2>
+        <p style="color: var(--text-muted); margin-bottom: 30px;">Please create a strong, secure password.</p>
+        
+        <?php echo $message; ?>
+        
+        <form method="POST">
+            <input type="hidden" name="token" value="<?php echo htmlspecialchars($token); ?>">
+            <div class="form-group">
+                <label>New Password</label>
+                <input type="password" name="password" class="form-control" required placeholder="Enter new password">
             </div>
             
-            <?php echo $message; ?>
-            
-            <form method="POST">
-                <input type="hidden" name="token" value="<?php echo htmlspecialchars($token); ?>">
-                
-                <div class="input-group">
-                    <label>New Password</label>
-                    <input type="password" name="password" required placeholder="Enter new password">
-                </div>
-                
-                <button type="submit" class="primary-btn">Update Password</button>
-            </form>
-        </div>
+            <button type="submit" class="auth-btn">Update Password</button>
+        </form>
     </div>
 
 </body>

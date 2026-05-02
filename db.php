@@ -1,9 +1,9 @@
 <?php
-// 1. Configuration for XAMPP
-$host = "localhost";    
-$user = "root";         // Default XAMPP username is root
-$pass = "";             // Default XAMPP password is empty
-$dbname = "task_manager"; // The database name you created in phpMyAdmin
+// 1. Configuration for InfinityFree
+$host = "sql100.infinityfree.com";    
+$user = "if0_41365270";         
+$pass = "madhu5856";            
+$dbname = "if0_41365270_task_manager"; 
 
 // 2. Establish the connection
 $conn = mysqli_connect($host, $user, $pass, $dbname);

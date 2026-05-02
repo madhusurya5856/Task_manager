@@ -1,0 +1,23 @@
+name: Deploy Website via FTP
+
+on:
+  push:
+    branches:
+      - main # This tells GitHub to run this script whenever you push to the 'main' branch
+
+jobs:
+  web-deploy:
+    name: 🎉 Deploy
+    runs-on: ubuntu-latest
+    steps:
+    - name: 🚚 Get latest code
+      uses: actions/checkout@v4
+    
+    - name: 📂 Sync files to InfinityFree
+      uses: SamKirkland/FTP-Deploy-Action@v4.3.4
+      with:
+        server: ${{ secrets.FTP_SERVER }}
+        username: ${{ secrets.FTP_USERNAME }}
+        password: ${{ secrets.FTP_PASSWORD }}
+        # IMPORTANT: This creates the anti-gravity folder so it doesn't overwrite your TaskFlow Pro site!
+        server-dir: /htdocs/anti-gravity/

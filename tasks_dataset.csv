@@ -1,25 +1,38 @@
-task_text,priority
-Submit the database management assignment,high
-Fix the PHP login page fatal error,high
-Prepare for the data structures midterm exam,high
-Pay the semester college fees,high
-Debug the smart attendance system QR code,high
-Finish the Python machine learning script,high
-Server is down restart the Apache localhost,high
-Urgent team meeting for the hackathon project,high
-Watch the new Mahesh Babu movie trailer,low
-Look up batting stats for Virat Kohli,low
-Write 5 new riddles for the YouTube channel,medium
-Design a new logo for the Instagram reels page,low
-Check the latest Union Budget highlights,medium
-Read about the new Poco phone beta software,low
-Finish the HTML and CSS for the portfolio,medium
-Buy groceries and milk for the week,medium
-Do laundry and clean the dorm room,low
-Read chapter 4 of the data engineering textbook,medium
-Call mom and dad,medium
-Organize desktop folders and delete old files,low
-Update my resume with the waste classification project,high
-Research new ideas for resin art,low
-Go to the gym for a workout,medium
-Fix the CSS mobile responsiveness on the task manager,medium
+task_text,category,priority
+finish math assignment,College,high
+study for dbms exam,College,high
+Submit the database management assignment,College,high
+Prepare for the data structures midterm exam,College,high
+Pay the semester college fees,College,high
+Debug the smart attendance system QR code,College,high
+Finish the Python machine learning script,College,high
+Urgent team meeting for the hackathon project,College,high
+Read chapter 4 of the data engineering textbook,College,medium
+Fix the CSS mobile responsiveness on the task manager,College,medium
+Finish the HTML and CSS for the portfolio,College,medium
+design client logo,Freelance,high
+update portfolio website,Freelance,medium
+attend team meeting,Freelance,high
+Fix the PHP login page fatal error,Freelance,high
+Server is down restart the Apache localhost,Freelance,high
+Write 5 new riddles for the YouTube channel,Freelance,medium
+Design a new logo for the Instagram reels page,Freelance,low
+buy milk and groceries,Personal,medium
+watch a new movie,Personal,low
+planning a trip,Personal,low
+pay internet bill,Personal,high
+clean the house,Personal,medium
+Watch the new Mahesh Babu movie trailer,Personal,low
+Look up batting stats for Virat Kohli,Personal,low
+Check the latest Union Budget highlights,Personal,medium
+Read about the new Poco phone beta software,Personal,low
+Buy groceries and milk for the week,Personal,medium
+Do laundry and clean the dorm room,Personal,low
+Call mom and dad,Personal,medium
+Organize desktop folders and delete old files,Personal,low
+Update my resume with the waste classification project,Personal,high
+Research new ideas for resin art,Personal,low
+Go to the gym for a workout,Personal,medium
+learn php basics for fun,Personal,low
+watch a youtube video about machine learning,Personal,low
+design a poster for my bedroom wall,Personal,low

@@ -15,6 +15,7 @@ $total_tasks = mysqli_num_rows($result);
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
+    <link rel="manifest" href="manifest.json">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>TaskFlow Pro | Dashboard</title>
@@ -172,5 +173,10 @@ $total_tasks = mysqli_num_rows($result);
     </div>
 
     <script src="script.js?v=<?php echo time(); ?>"></script>
+    <script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('service-worker.js');
+  }
+</script>
 </body>
 </html>
