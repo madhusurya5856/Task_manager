@@ -19,5 +19,5 @@ jobs:
         server: ${{ secrets.FTP_SERVER }}
         username: ${{ secrets.FTP_USERNAME }}
         password: ${{ secrets.FTP_PASSWORD }}
-        # IMPORTANT: This creates the anti-gravity folder so it doesn't overwrite your TaskFlow Pro site!
-        server-dir: /htdocs/anti-gravity/
+        # Deploys Task Manager to the main folder
+        server-dir: /htdocs/
