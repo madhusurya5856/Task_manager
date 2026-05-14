@@ -71,17 +71,17 @@ $total_tasks = mysqli_num_rows($result);
                 </div>
                 
                 <div class="extra-options">
-                    <select name="category" id="categoryInput" style="width: 32%;">
+                    <select name="category" id="categoryInput">
                         <option value="College">🎓 College</option>
                         <option value="Freelance">💻 Freelance</option>
                         <option value="Personal" selected>🏠 Personal</option>
                     </select>
-                    <select name="priority" id="priorityInput" style="width: 32%;">
+                    <select name="priority" id="priorityInput">
                         <option value="low">Low Priority</option>
                         <option value="medium" selected>Medium Priority</option>
                         <option value="high">High Priority</option>
                     </select>
-                    <input type="date" name="due_date" id="dateInput" style="width: 32%;">
+                    <input type="date" name="due_date" id="dateInput">
                 </div>
             </form>
         </section>

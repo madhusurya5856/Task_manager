@@ -207,7 +207,8 @@ header p {
 
 .input-section form { display: flex; flex-direction: column; gap: 15px; margin-bottom: 30px; }
 .input-group { display: flex; gap: 12px; }
-.extra-options { display: flex; gap: 10px; }
+.extra-options { display: flex; gap: 10px; justify-content: space-between; }
+.extra-options select, .extra-options input { width: 32%; }
 
 .add-btn {
     background: linear-gradient(135deg, var(--primary), var(--secondary));
@@ -649,3 +650,84 @@ footer { margin-top: 30px; border-top: 1px solid var(--border); padding-top: 25p
 ::-webkit-scrollbar-track { background: var(--bg); }
 ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+/* =========================================
+   11. MOBILE RESPONSIVENESS
+   ========================================= */
+@media (max-width: 600px) {
+    body {
+        padding-top: 2vh;
+    }
+    
+    .app-container, .login-container, .signup-container, .forgot-container {
+        padding: 25px 20px;
+        width: 95%;
+        border-radius: 20px;
+    }
+    
+    header h1 {
+        font-size: 1.8rem;
+    }
+    
+    .extra-options {
+        flex-direction: column;
+        gap: 12px;
+    }
+    
+    .extra-options select, .extra-options input {
+        width: 100% !important;
+    }
+    
+    .filter-row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .task-filters {
+        justify-content: space-between;
+        margin-bottom: 15px;
+    }
+    
+    .filter-item {
+        flex: 1;
+        text-align: center;
+        padding: 8px;
+        font-size: 0.8rem;
+    }
+    
+    .sort-section {
+        flex-direction: column;
+        gap: 10px !important;
+    }
+    
+    .sort-section select, .sort-section button, #categoryFilter, #sortTasks {
+        width: 100%;
+        text-align: left;
+    }
+    
+    .task-item {
+        padding: 15px;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+    }
+    
+    .task-details {
+        width: 100%;
+    }
+    
+    .task-actions {
+        width: 100%;
+        display: flex;
+        justify-content: flex-end;
+        padding-top: 10px;
+        border-top: 1px solid rgba(255,255,255,0.05);
+    }
+    
+    .edit-icon, .delete-icon {
+        opacity: 1;
+        transform: scale(1);
+        width: 40px;
+        height: 40px;
+    }
+}
