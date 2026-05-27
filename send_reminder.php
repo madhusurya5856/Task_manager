@@ -1,9 +1,7 @@
 <?php
 // Include database connection
 require 'db.php';
-
-// 1. Your Resend API Key
-$api_key = 're_hbgRMUeW_F6ubFH1V8wwo3h1svdCHUmW5'; 
+require_once 'mailer.php';
 
 // Fetch all users who have pending tasks where the deadline is reached (today or past)
 $query = "
@@ -42,32 +40,13 @@ if (mysqli_num_rows($result) > 0) {
             </div>
         ";
 
-        $data = json_encode(array(
-            'from' => 'Task Flow Pro <Task_flow_pro@resend.dev>', // NOTE: Resend requires a verified domain to send FROM a custom address
-            'to' => [$user_email], // Dynamic email
-            'subject' => "Task Reminder: $task_text",
-            'html' => $html_content
-        ));
+        // Send via PHPMailer (Gmail SMTP)
+        $send_result = sendEmail($user_email, "Task Reminder: $task_text", $html_content);
 
-        // Send via Resend
-        $ch = curl_init('https://api.resend.com/emails');
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($ch, CURLOPT_POST, true);
-        curl_setopt($ch, CURLOPT_POSTFIELDS, $data);
-        curl_setopt($ch, CURLOPT_HTTPHEADER, array(
-            'Authorization: Bearer ' . $api_key,
-            'Content-Type: application/json'
-        ));
-
-        $response = curl_exec($ch);
-        $http_code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        curl_close($ch);
-
-        if ($http_code == 200) {
+        if ($send_result === true) {
             echo "<p style='color:green;'>Success: Reminder sent to $user_email for task '$task_text'.</p>";
         } else {
-            echo "<p style='color:red;'>Error sending to $user_email. HTTP Code: $http_code. Response: $response</p>";
-            echo "<p style='font-size: 0.9em;'><strong>Note:</strong> If you are using 'onboarding@resend.dev', Resend only allows sending to the email you registered with. To send to other users, verify a domain in Resend.</p><hr>";
+            echo "<p style='color:red;'>Error sending to $user_email. Error: " . htmlspecialchars($send_result) . "</p><hr>";
         }
     }
 } else {

@@ -18,10 +18,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
         // --- THE FIX: LIVE URL INSTEAD OF LOCALHOST ---
         $resetLink = "http://my-task-manager.42web.io/reset_password.php?token=" . $token;
-        
-        // --- SEND EMAIL VIA RESEND ---
-        $api_key = 're_hbgRMUeW_F6ubFH1V8wwo3h1svdCHUmW5'; 
-        
+
         $email_html = "
             <div style='font-family: Arial, sans-serif; padding: 20px; color: #1e293b; max-width: 500px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 10px;'>
                 <h2 style='color: #4f46e5; text-align: center;'>Password Reset Request</h2>
@@ -34,34 +31,17 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             </div>
         ";
 
-        $data = json_encode(array(
-            'from' => 'Task Flow Pro <onboarding@resend.dev>', 
-            'to' => [$email], 
-            'subject' => 'TaskFlow Pro: Password Reset',
-            'html' => $email_html
-        ));
+        // --- SEND EMAIL VIA GMAIL SMTP ---
+        require_once 'mailer.php';
+        $send_result = sendEmail($email, 'TaskFlow Pro: Password Reset', $email_html);
 
-        $ch = curl_init('https://api.resend.com/emails');
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($ch, CURLOPT_POST, true);
-        curl_setopt($ch, CURLOPT_POSTFIELDS, $data);
-        curl_setopt($ch, CURLOPT_HTTPHEADER, array(
-            'Authorization: Bearer ' . $api_key,
-            'Content-Type: application/json'
-        ));
-
-        $response = curl_exec($ch);
-        $http_code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        curl_close($ch);
-
-        if ($http_code == 200) {
+        if ($send_result === true) {
             $message = "<div style='background: #dcfce7; color: #166534; padding: 15px; border-radius: 10px; margin-bottom: 20px; font-size: 0.9rem; line-height: 1.5;'>
                             <strong>Password Reset Link Sent!</strong><br>
                             Please check your email inbox (and spam folder) for the reset link.
                         </div>";
         } else {
-            // Note: If they haven't verified a domain on Resend, it will fail for emails other than the registered one.
-            $message = "<div style='background: #fee2e2; color: #991b1b; padding: 12px; border-radius: 10px; margin-bottom: 20px; text-align: center;'>Failed to send email. Resend Error: $http_code</div>";
+            $message = "<div style='background: #fee2e2; color: #991b1b; padding: 12px; border-radius: 10px; margin-bottom: 20px; text-align: center;'>Failed to send email. Error: " . htmlspecialchars($send_result) . "</div>";
         }
     } else {
         $message = "<div style='background: #fee2e2; color: #991b1b; padding: 12px; border-radius: 10px; margin-bottom: 20px; text-align: center;'>Email not found!</div>";
