@@ -99,6 +99,14 @@ function selectCategoryFilter(cat, triggerFilter = true) {
     if (filter) {
         filter.value = cat;
         
+        // Auto-sync the Quick Add form category selector to match active filter!
+        const categoryInput = document.getElementById('categoryInput');
+        if (categoryInput) {
+            if (cat === 'college') categoryInput.value = 'College';
+            else if (cat === 'freelance') categoryInput.value = 'Freelance';
+            else if (cat === 'personal') categoryInput.value = 'Personal';
+        }
+        
         // Update sidebar visual active states
         document.querySelectorAll('[id^="cat-"]').forEach(btn => {
             btn.classList.remove('text-primary', 'bg-primary/10');
