@@ -59,7 +59,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const catFilterDropdown = document.getElementById('categoryFilter');
     if (catFilterDropdown) {
         catFilterDropdown.value = savedCatFilter;
-        // Apply active class to the corresponding sidebar category button
         selectCategoryFilter(savedCatFilter, false);
     }
 
@@ -254,7 +253,7 @@ function sortTasks() {
 // 4. DATABASE ACTIONS
 // ==========================================
 function toggleTask(id) {
-    window.location.href = 'toggle_task.php?id=' + id;
+    window.location.href = 'actions/toggle_task.php?id=' + id;
 }
 
 function editTask(id, currentText) {
@@ -262,7 +261,7 @@ function editTask(id, currentText) {
     if (newText !== null && newText.trim() !== '') {
         const form = document.createElement('form');
         form.method = 'POST';
-        form.action = 'edit_task.php';
+        form.action = 'actions/edit_task.php';
         
         const idInput = document.createElement('input');
         idInput.type = 'hidden';
@@ -283,13 +282,13 @@ function editTask(id, currentText) {
 
 function deleteTask(id) {
     if (confirm('Are you sure you want to delete this task?')) {
-        window.location.href = 'delete_task.php?id=' + id;
+        window.location.href = 'actions/delete_task.php?id=' + id;
     }
 }
 
 function clearCompleted() {
     if (confirm('Are you sure you want to delete all completed tasks?')) {
-        window.location.href = 'clear_completed.php';
+        window.location.href = 'actions/clear_completed.php';
     }
 }
 

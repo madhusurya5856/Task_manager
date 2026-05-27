@@ -1,5 +1,5 @@
 <?php
-include '../db.php';
+include '../includes/db.php';
 $message = "";
 
 $token = isset($_GET['token']) ? $_GET['token'] : (isset($_POST['token']) ? $_POST['token'] : "");

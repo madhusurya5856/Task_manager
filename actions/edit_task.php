@@ -1,9 +1,9 @@
 <?php
 session_start();
-include 'db.php';
+include '../includes/db.php';
 
 if (!isset($_SESSION['user_id'])) {
-    header("Location: auth/login.php");
+    header("Location: ../auth/login.php");
     exit();
 }
 
@@ -18,6 +18,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['id']) && isset($_POST
     }
 }
 
-header("Location: index.php");
+header("Location: ../index.php");
 exit();
 ?>

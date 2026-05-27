@@ -1,6 +1,6 @@
 <?php
 session_start();
-include '../db.php';
+include '../includes/db.php';
 $message = "";
 
 if (isset($_SESSION['user_id'])) {
@@ -31,7 +31,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             </div>
         ";
 
-        require_once '../mailer.php';
+        require_once '../includes/mailer.php';
         $send_result = sendEmail($email, 'TaskFlow Pro: Verification Code', $email_html);
 
         if ($send_result === true) {

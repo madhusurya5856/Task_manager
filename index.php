@@ -1,6 +1,6 @@
 <?php
 session_start();
-include 'db.php';
+include 'includes/db.php';
 
 if (!isset($_SESSION['user_id'])) {
     header("Location: auth/login.php");
@@ -303,7 +303,7 @@ $completion_percentage = ($total_tasks > 0) ? round(($completed_count / $total_t
                         <span class="material-symbols-outlined text-primary">bolt</span>
                         <h2 class="font-geist text-base font-semibold">Quick Add Task</h2>
                     </div>
-                    <form id="taskForm" action="add_task.php" method="POST" class="flex flex-col gap-4">
+                    <form id="taskForm" action="actions/add_task.php" method="POST" class="flex flex-col gap-4">
                         <div class="flex gap-4">
                             <input name="task_text" id="taskInput" class="flex-1 bg-surface-container-lowest border border-white/5 rounded-xl px-5 py-3 focus:outline-none focus:border-primary/50 focus:ring-4 focus:ring-primary/10 transition-all text-sm text-on-surface placeholder:text-on-surface-variant/40" placeholder="What needs to be done?" type="text" required autocomplete="off"/>
                             <button type="submit" class="px-6 md:px-8 bg-primary text-background font-bold text-sm rounded-xl hover:opacity-90 active:scale-95 transition-all shadow-[0_0_15px_rgba(160,120,255,0.3)] flex items-center gap-2">
@@ -316,7 +316,7 @@ $completion_percentage = ($total_tasks > 0) ? round(($completed_count / $total_t
                         <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
                             <div class="relative">
                                 <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-xs md:text-sm text-on-surface-variant pointer-events-none">label</span>
-                                <select name="category" id="categoryInput" class="w-full bg-surface-container border border-white/5 rounded-xl py-2.5 pl-8 md:pl-9 pr-6 md:pr-8 text-[11px] md:text-xs text-on-surface-variant hover:text-primary transition-colors focus:outline-none appearance-none font-medium cursor-pointer">
+                                <select name="category" id="categoryInput" class="w-full bg-surface-container border border-white/5 rounded-xl h-11 pl-8 md:pl-9 pr-6 md:pr-8 text-[11px] md:text-xs text-on-surface-variant hover:text-primary transition-colors focus:outline-none appearance-none font-medium cursor-pointer">
                                     <option value="College">🎓 College</option>
                                     <option value="Freelance">💻 Freelance</option>
                                     <option value="Personal" selected>🏠 Personal</option>
@@ -325,7 +325,7 @@ $completion_percentage = ($total_tasks > 0) ? round(($completed_count / $total_t
                             
                             <div class="relative">
                                 <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-xs md:text-sm text-on-surface-variant pointer-events-none">priority_high</span>
-                                <select name="priority" id="priorityInput" class="w-full bg-surface-container border border-white/5 rounded-xl py-2.5 pl-8 md:pl-9 pr-6 md:pr-8 text-[11px] md:text-xs text-on-surface-variant hover:text-primary transition-colors focus:outline-none appearance-none font-medium cursor-pointer">
+                                <select name="priority" id="priorityInput" class="w-full bg-surface-container border border-white/5 rounded-xl h-11 pl-8 md:pl-9 pr-6 md:pr-8 text-[11px] md:text-xs text-on-surface-variant hover:text-primary transition-colors focus:outline-none appearance-none font-medium cursor-pointer">
                                     <option value="low">Low Priority</option>
                                     <option value="medium" selected>Medium Priority</option>
                                     <option value="high">High Priority</option>
@@ -334,7 +334,7 @@ $completion_percentage = ($total_tasks > 0) ? round(($completed_count / $total_t
 
                             <div class="relative">
                                 <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-xs md:text-sm text-on-surface-variant pointer-events-none">calendar_today</span>
-                                <input type="date" name="due_date" id="dateInput" class="w-full bg-surface-container border border-white/5 rounded-xl py-2.5 pl-8 md:pl-9 pr-4 text-[11px] md:text-xs text-on-surface-variant hover:text-primary transition-colors focus:outline-none font-medium cursor-pointer">
+                                <input type="date" name="due_date" id="dateInput" class="w-full bg-surface-container border border-white/5 rounded-xl h-11 pl-8 md:pl-9 pr-4 text-[11px] md:text-xs text-on-surface-variant hover:text-primary transition-colors focus:outline-none font-medium cursor-pointer">
                             </div>
                         </div>
                     </form>
@@ -461,7 +461,7 @@ $completion_percentage = ($total_tasks > 0) ? round(($completed_count / $total_t
         </footer>
     </main>
 
-    <script src="script.js?v=<?php echo time(); ?>"></script>
+    <script src="assets/script.js?v=<?php echo time(); ?>"></script>
     <script>
         if ('serviceWorker' in navigator) {
             navigator.serviceWorker.register('service-worker.js');

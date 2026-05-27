@@ -3,6 +3,7 @@ import pandas as pd
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.naive_bayes import MultinomialNB
 from sklearn.pipeline import make_pipeline
+import os
 
 app = Flask(__name__)
 
@@ -10,10 +11,14 @@ app = Flask(__name__)
 # 1. TRAIN THE SMARTER AI ON STARTUP
 # ==========================================
 try:
-    # Load the new dataset
-    df = pd.read_csv('tasks_dataset.csv')
+    # Safe relative path resolution
+    base_dir = os.path.dirname(__file__)
+    dataset_path = os.path.join(base_dir, 'tasks_dataset.csv')
     
-    # THE UPGRADE: Combine Category + Task Text for maximum context
+    # Load the new dataset
+    df = pd.read_csv(dataset_path)
+    
+    # Combine Category + Task Text for maximum context
     df['combined_features'] = df['category'] + " " + df['task_text']
     
     # Create and train the model
@@ -35,7 +40,7 @@ def predict():
         
     data = request.get_json()
     task_text = data.get('task_text', '')
-    category = data.get('category', 'Personal') # Defaults to Personal if missing
+    category = data.get('category', 'Personal')
     
     # Combine the incoming data the exact same way we trained it
     combined_input = f"{category} {task_text}"
@@ -48,5 +53,4 @@ def predict():
     })
 
 if __name__ == '__main__':
-    # Run the Flask server
     app.run(debug=True, port=5000)

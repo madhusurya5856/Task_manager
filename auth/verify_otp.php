@@ -1,6 +1,6 @@
 <?php
 session_start();
-include '../db.php';
+include '../includes/db.php';
 
 if (!isset($_SESSION['reset_email'])) {
     header("Location: forgot_password.php");

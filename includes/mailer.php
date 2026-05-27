@@ -1,18 +1,12 @@
 <?php
 // Centralized mail helper using PHPMailer
-require 'vendor/autoload.php';
+require '../vendor/autoload.php';
 
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
 
 /**
  * Sends an email using Gmail SMTP and Google App Password.
- *
- * @param string $to Recipient email address
- * @param string $subject Email subject
- * @param string $htmlContent HTML body content
- * @param string $altText Optional plain text alternative
- * @return bool|string True on success, or error message on failure
  */
 function sendEmail($to, $subject, $htmlContent, $altText = '') {
     $mail = new PHPMailer(true);
@@ -43,3 +37,4 @@ function sendEmail($to, $subject, $htmlContent, $altText = '') {
         return "Mailer Error: {$mail->ErrorInfo}";
     }
 }
+?>
