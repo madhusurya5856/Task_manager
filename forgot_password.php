@@ -12,34 +12,30 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $result = mysqli_query($conn, $check);
 
     if (mysqli_num_rows($result) > 0) {
-        $token = bin2hex(random_bytes(16));
-        $update = "UPDATE users SET reset_token='$token' WHERE email='$email'";
+        $otp = rand(100000, 999999);
+        $update = "UPDATE users SET reset_token='$otp' WHERE email='$email'";
         mysqli_query($conn, $update);
-
-        // --- THE FIX: LIVE URL INSTEAD OF LOCALHOST ---
-        $resetLink = "http://my-task-manager.42web.io/reset_password.php?token=" . $token;
 
         $email_html = "
             <div style='font-family: Arial, sans-serif; padding: 20px; color: #1e293b; max-width: 500px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 10px;'>
-                <h2 style='color: #4f46e5; text-align: center;'>Password Reset Request</h2>
+                <h2 style='color: #4f46e5; text-align: center;'>Security Verification Code</h2>
                 <p>Hello,</p>
-                <p>We received a request to reset your TaskFlow Pro password. Click the button below to set a new password:</p>
+                <p>We received a request to reset your TaskFlow Pro password. Use the security code below to complete the verification process:</p>
                 <div style='text-align: center; margin: 30px 0;'>
-                    <a href='$resetLink' style='background-color: #4f46e5; color: white; padding: 12px 24px; text-decoration: none; border-radius: 5px; font-weight: bold;'>Reset My Password</a>
+                    <div style='display: inline-block; background-color: #f1f5f9; border: 1px solid #cbd5e1; color: #1e293b; padding: 15px 30px; font-size: 2rem; font-weight: bold; letter-spacing: 5px; border-radius: 8px;'>$otp</div>
                 </div>
-                <p style='font-size: 0.85rem; color: #64748b;'>If you didn't request this, you can safely ignore this email.</p>
+                <p style='font-size: 0.85rem; color: #64748b; text-align: center;'>This verification code is secure and will expire shortly. Do not share this code with anyone.</p>
             </div>
         ";
 
         // --- SEND EMAIL VIA GMAIL SMTP ---
         require_once 'mailer.php';
-        $send_result = sendEmail($email, 'TaskFlow Pro: Password Reset', $email_html);
+        $send_result = sendEmail($email, 'TaskFlow Pro: Verification Code', $email_html);
 
         if ($send_result === true) {
-            $message = "<div style='background: #dcfce7; color: #166534; padding: 15px; border-radius: 10px; margin-bottom: 20px; font-size: 0.9rem; line-height: 1.5;'>
-                            <strong>Password Reset Link Sent!</strong><br>
-                            Please check your email inbox (and spam folder) for the reset link.
-                        </div>";
+            $_SESSION['reset_email'] = $email;
+            header("Location: verify_otp.php");
+            exit();
         } else {
             $message = "<div style='background: #fee2e2; color: #991b1b; padding: 12px; border-radius: 10px; margin-bottom: 20px; text-align: center;'>Failed to send email. Error: " . htmlspecialchars($send_result) . "</div>";
         }
