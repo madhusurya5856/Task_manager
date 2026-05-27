@@ -3,7 +3,7 @@ session_start();
 include 'db.php';
 
 if (!isset($_SESSION['user_id'])) {
-    header("Location: login.php");
+    header("Location: auth/login.php");
     exit();
 }
 
@@ -236,7 +236,7 @@ $completion_percentage = ($total_tasks > 0) ? round(($completed_count / $total_t
         </header>
 
         <!-- Dashboard Canvas -->
-        <div class="p-6 md:p-10 space-y-8 flex-1">
+        <div class="p-6 md:p-10 space-y-8 flex-1 pb-24">
             
             <!-- Mobile Search Bar -->
             <div class="relative w-full group sm:hidden">
@@ -313,7 +313,7 @@ $completion_percentage = ($total_tasks > 0) ? round(($completed_count / $total_t
                         </div>
                         
                         <!-- Extra Option Selectors -->
-                        <div class="grid grid-cols-3 gap-3">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
                             <div class="relative">
                                 <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-xs md:text-sm text-on-surface-variant pointer-events-none">label</span>
                                 <select name="category" id="categoryInput" class="w-full bg-surface-container border border-white/5 rounded-xl py-2.5 pl-8 md:pl-9 pr-6 md:pr-8 text-[11px] md:text-xs text-on-surface-variant hover:text-primary transition-colors focus:outline-none appearance-none font-medium cursor-pointer">
@@ -415,8 +415,8 @@ $completion_percentage = ($total_tasks > 0) ? round(($completed_count / $total_t
                                             </span>
 
                                             <?php if (isset($row['is_ai']) && $row['is_ai'] == 1): ?>
-                                                <span class="px-2 py-0.5 bg-gradient-to-r from-purple-500 to-pink-500 text-white text-[9px] font-bold rounded-md uppercase tracking-wider shadow-[0_0_8px_rgba(217,70,239,0.4)] flex items-center gap-0.5">
-                                                    <span class="material-symbols-outlined text-[10px] animate-pulse">sparkles</span>AI
+                                                <span class="px-2 py-0.5 bg-gradient-to-r from-purple-500 to-pink-500 text-white text-[9px] font-bold rounded-md uppercase tracking-wider shadow-[0_0_8px_rgba(217,70,239,0.4)]">
+                                                    ✨ AI
                                                 </span>
                                             <?php endif; ?>
                                         </div>
